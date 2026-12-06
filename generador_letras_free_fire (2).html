@@ -50,6 +50,16 @@
   .clan-heading::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--accent),transparent); }
   .clan-subtitle { margin:-5px 0 14px; color:var(--muted); font-size:12px; }
   .clan-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+  .join-section { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 16px; margin-top:12px; border-color:#593124; background:linear-gradient(125deg,#241814,#15181f 62%); }
+  .join-kicker { margin:0 0 4px; color:var(--accent); font-size:10px; font-weight:800; letter-spacing:1px; text-transform:uppercase; }
+  .join-section h2 { margin:0 0 5px; font-size:18px; }
+  .join-description { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
+  .join-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+  .join-actions button { padding:9px 11px; background:#292d36; font-size:11px; }
+  .join-actions .join-primary { background:var(--accent); }
+  .join-preview { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; }
+  .join-token { color:var(--text); font-weight:800; }
+  .join-space { display:inline-grid; place-items:center; width:24px; height:23px; border:1px solid #6f7784; border-radius:5px; }
   .member { position:relative; min-height:180px; margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#101219; }
   .member img { display:block; width:100%; height:180px; object-fit:cover; object-position:center; filter:saturate(.9) contrast(1.05); }
   .member figcaption { position:absolute; inset:auto 0 0; padding:16px 8px 8px; background:linear-gradient(transparent,#090a0df2); text-align:center; font-weight:800; font-size:13px; }
@@ -70,6 +80,9 @@
     .result { min-height:76px; }
     .copy { min-width:70px; }
     .symbol-legend { grid-template-columns:1fr; }
+    .join-section { grid-template-columns:1fr; gap:10px; }
+    .join-actions { display:grid; grid-template-columns:1fr; }
+    .join-actions button { width:100%; min-height:44px; }
     .clan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .member { min-height:155px; }
     .member img { height:155px; }
@@ -117,6 +130,25 @@
         <img src="Black/jinx.png" alt="Jinx, integrante de BLACK EAGLE">
         <figcaption>Jinx<span class="role">integrante</span></figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="join-section panel" aria-labelledby="joinTitle">
+    <div>
+      <p class="join-kicker">¿Quieres formar parte?</p>
+      <h2 id="joinTitle">Únete a BLACK EAGLE</h2>
+      <p class="join-description">Copia las iniciales y el espacio invisible para añadirlos a tu nick.</p>
+    </div>
+    <div class="join-actions">
+      <button type="button" data-clan-token="฿Σ">Copiar iniciales ฿Σ</button>
+      <button type="button" data-clan-token="ㅤ">Copiar espacio invisible ㅤ</button>
+      <button class="join-primary" type="button" data-clan-token="฿Σㅤ">Copiar prefijo completo</button>
+    </div>
+    <div class="join-preview">
+      <span>Formato sugerido:</span>
+      <span class="join-token">฿Σ</span>
+      <span class="join-space" aria-label="espacio invisible">ㅤ</span>
+      <span>TuNick</span>
     </div>
   </section>
 
@@ -344,6 +376,11 @@ function insertSymbol(symbol) {
   input.dispatchEvent(new Event("input", {bubbles:true}));
 }
 
+function copyAndInsert(text, button) {
+  copyText(text, button);
+  insertSymbol(text);
+}
+
 function renderSymbols() {
   symbolGroups.forEach(group => {
     const section = document.createElement("section");
@@ -359,10 +396,7 @@ function renderSymbols() {
       button.textContent = symbol === "ㅤ" ? "ㅤ" : symbol;
       button.title = symbol === "ㅤ" ? "Espacio en blanco invisible — copiar" : symbol === "" ? "Símbolo de Apple — copiar" : `Copiar ${symbol}`;
       button.setAttribute("aria-label", button.title);
-      button.addEventListener("click", () => {
-        copyText(symbol, button);
-        insertSymbol(symbol);
-      });
+      button.addEventListener("click", () => copyAndInsert(symbol, button));
       list.append(button);
     });
     section.append(heading, list);
@@ -434,6 +468,9 @@ document.getElementById("copyAll").addEventListener("click", async (event) => {
   if (!currentResults.length) return;
   const all = currentResults.map(x => `${x.style}: ${x.transformed}`).join("\n");
   await copyText(all, event.currentTarget);
+});
+document.querySelectorAll("[data-clan-token]").forEach(button => {
+  button.addEventListener("click", () => copyAndInsert(button.dataset.clanToken, button));
 });
 renderSymbols();
 render();
