@@ -138,7 +138,7 @@
 
     <section class="symbols-section">
       <h2>Símbolos para copiar y pegar</h2>
-      <p class="hint">Pulsa cualquier símbolo para copiarlo directamente.</p>
+      <p class="hint">Pulsa un símbolo para añadirlo al nick y copiarlo.</p>
       <div class="symbol-legend" aria-label="Símbolos especiales">
         <div class="legend-item">
           <span class="legend-symbol" aria-hidden="true">ㅤ</span>
@@ -317,6 +317,32 @@ const input = document.getElementById("sourceText");
 const results = document.getElementById("results");
 const symbolContainer = document.getElementById("symbolGroups");
 let currentResults = [];
+let inputSelection = null;
+
+function rememberInputSelection() {
+  if (input.selectionStart === null) return;
+  inputSelection = {start: input.selectionStart, end: input.selectionEnd};
+}
+
+function insertSymbol(symbol) {
+  const selection = inputSelection || {start: input.value.length, end: input.value.length};
+  const start = Math.min(selection.start, input.value.length);
+  const end = Math.min(selection.end, input.value.length);
+  const nextValue = input.value.slice(0, start) + symbol + input.value.slice(end);
+  if (nextValue.length > input.maxLength) {
+    input.setCustomValidity(`No se puede añadir: el nick admite un máximo de ${input.maxLength} caracteres.`);
+    input.reportValidity();
+    return;
+  }
+
+  input.setCustomValidity("");
+  input.value = nextValue;
+  const cursorPosition = start + symbol.length;
+  input.focus();
+  input.setSelectionRange(cursorPosition, cursorPosition);
+  inputSelection = {start: cursorPosition, end: cursorPosition};
+  input.dispatchEvent(new Event("input", {bubbles:true}));
+}
 
 function renderSymbols() {
   symbolGroups.forEach(group => {
@@ -333,7 +359,10 @@ function renderSymbols() {
       button.textContent = symbol === "ㅤ" ? "ㅤ" : symbol;
       button.title = symbol === "ㅤ" ? "Espacio en blanco invisible — copiar" : symbol === "" ? "Símbolo de Apple — copiar" : `Copiar ${symbol}`;
       button.setAttribute("aria-label", button.title);
-      button.addEventListener("click", () => copyText(symbol, button));
+      button.addEventListener("click", () => {
+        copyText(symbol, button);
+        insertSymbol(symbol);
+      });
       list.append(button);
     });
     section.append(heading, list);
@@ -390,7 +419,16 @@ async function copyText(text, button) {
   button.textContent = "¡Copiado!";
   setTimeout(() => button.textContent = old, 1200);
 }
-input.addEventListener("input", render);
+input.addEventListener("focus", rememberInputSelection);
+input.addEventListener("blur", rememberInputSelection);
+input.addEventListener("click", rememberInputSelection);
+input.addEventListener("keyup", rememberInputSelection);
+input.addEventListener("select", rememberInputSelection);
+input.addEventListener("input", () => {
+  input.setCustomValidity("");
+  rememberInputSelection();
+  render();
+});
 document.getElementById("clearBtn").addEventListener("click", () => { input.value = ""; render(); input.focus(); });
 document.getElementById("copyAll").addEventListener("click", async (event) => {
   if (!currentResults.length) return;
