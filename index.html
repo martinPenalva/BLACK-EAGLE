@@ -69,7 +69,7 @@
   .join-token { color:var(--text); font-weight:800; }
   .join-space { display:inline-grid; place-items:center; width:24px; height:23px; border:1px solid #6f7784; border-radius:5px; }
   .member { position:relative; min-height:180px; margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#101219; }
-  .member img { display:block; width:100%; height:180px; object-fit:cover; object-position:center; filter:saturate(.9) contrast(1.05); }
+  .member img { display:block; width:100%; height:180px; object-fit:cover; object-position:center; }
   .member figcaption { position:absolute; inset:auto 0 0; padding:16px 8px 8px; background:linear-gradient(transparent,#090a0df2); text-align:center; font-weight:800; font-size:13px; }
   .member .role { display:block; color:var(--gold); font-size:10px; margin-top:2px; text-transform:uppercase; letter-spacing:.8px; }
   footer { text-align:center; color:var(--muted); font-size:12px; margin:18px 0 0; line-height:1.6; }
@@ -95,7 +95,7 @@
     .join-actions button { width:100%; min-height:44px; }
     .clan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .member { min-height:155px; }
-    .member img { height:155px; }
+    .member img { height:155px; filter:none; }
     .member:last-child { grid-column:1/-1; width:calc(50% - 4px); justify-self:center; }
   }
   @media(max-width:380px) {
@@ -124,23 +124,23 @@
     <p class="clan-subtitle">Integrantes del clan BLACK EAGLE</p>
     <div class="clan-grid">
       <figure class="member">
-        <img src="Black/Deracan.png" alt="Deracan, integrante de BLACK EAGLE">
+        <img src="Black/Deracan.jpg" alt="Deracan, integrante de BLACK EAGLE" width="600" height="600" loading="lazy" decoding="async">
         <figcaption>Deracan<span class="role">líder</span></figcaption>
       </figure>
       <figure class="member">
-        <img src="Black/Adrian.png" alt="Adrian, integrante de BLACK EAGLE">
+        <img src="Black/Adrian.jpg" alt="Adrian, integrante de BLACK EAGLE" width="600" height="600" loading="lazy" decoding="async">
         <figcaption>Adrian<span class="role">integrante</span></figcaption>
       </figure>
       <figure class="member">
-        <img src="Black/MALOKA.png" alt="Maloka, integrante de BLACK EAGLE">
+        <img src="Black/MALOKA.jpg" alt="Maloka, integrante de BLACK EAGLE" width="600" height="600" loading="lazy" decoding="async">
         <figcaption>Maloka<span class="role">integrante</span></figcaption>
       </figure>
       <figure class="member">
-        <img src="Black/unloco.png" alt="Unloco, integrante de BLACK EAGLE">
+        <img src="Black/unloco.jpg" alt="Unloco, integrante de BLACK EAGLE" width="600" height="600" loading="lazy" decoding="async">
         <figcaption>Unloco<span class="role">integrante</span></figcaption>
       </figure>
       <figure class="member">
-        <img src="Black/jinx.png" alt="Jinx, integrante de BLACK EAGLE">
+        <img src="Black/jinx.jpg" alt="Jinx, integrante de BLACK EAGLE" width="600" height="600" loading="lazy" decoding="async">
         <figcaption>Jinx<span class="role">integrante</span></figcaption>
       </figure>
     </div>
