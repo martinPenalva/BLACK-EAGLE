@@ -38,7 +38,7 @@
   .symbol-group { border:1px solid var(--line); border-radius:11px; padding:12px; background:#101219; margin-bottom:8px; }
   .symbol-group h3 { font-size:13px; margin:0 0 9px; color:var(--gold); }
   .symbol-list { display:flex; flex-wrap:wrap; gap:8px; }
-  .symbol-chip { min-width:44px; min-height:44px; padding:8px 10px; background:#292d36; font-size:19px; }
+  .symbol-chip { min-width:44px; max-width:100%; min-height:44px; padding:8px 10px; background:#292d36; font-size:19px; line-height:1.35; text-align:center; white-space:normal; overflow-wrap:anywhere; }
   .symbol-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
   .legend-item { display:flex; align-items:center; gap:10px; min-width:0; padding:10px; border:1px solid var(--line); border-radius:10px; background:#101219; }
   .legend-symbol { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border:1px solid #555d6b; border-radius:8px; color:var(--gold); font-size:22px; }
@@ -344,7 +344,10 @@ const symbolGroups = [
   { title: "Japonés / estilo pro", items: ["彡","亗","乂","ツ","メ","〆","々","么","丶"] },
   { title: "Corazones y símbolos suaves", items: ["♡","♥","❥","❣","✿","❀","☁","☾","✧˖°","໒꒱"] },
   { title: "Letras pequeñas y superíndices", items: ["ᴀ","ʙ","ᴄ","ᴅ","ᴇ","ꜰ","ɢ","ʜ","ɪ","ᴊ","ᴋ","ʟ","ᴍ","ɴ","ᴏ","ᴘ","ʀ","ꜱ","ᴛ","ᴜ","ᴠ","ᴡ","ʏ","ᴢ","ᴬ","ᴮ","ᴰ","ᴱ","ᴳ","ᴴ","ᴵ","ᴶ","ᴷ","ᴸ","ᴹ","ᴺ","ᴼ","ᴾ","ᴿ","ᵀ","ᵁ","ᵂ"] },
-  { title: "Números y otros", items: ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","✓","✔","∆","Ω","∞","♪","♫","ㅤ",""] }
+  { title: "Números y otros", items: ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","✓","✔","∆","Ω","∞","♪","♫","ㅤ",""] },
+  { title: "༒ Clic para copiar", items: ["༒","⸙","┊","†","×͜×","亗","ᰔᩚ","ჯ","メ","֟፝","᭄✿","么","ღ","ϟ","シ","み┋ ᴘɪɴᴋ †","✗","꫟","᭄","ᥫ᭡","ㅤ〆","𖠌","ꨄ","✿","₰","⁹⁹⁹","参","↬ᴇ᭄ღ","ʚɞ","☠︎︎ ☯︎︎","☂︎𖤐✞♛𖢘𖤍𖣘᳀",""] },
+  { title: "Símbolos de hacker", items: ["ϟㅤ☂︎ ┊ ☁︎ ✿ メ ຊ d nd 👌","ᬊㅤᴋɪᴍʙᴇʀʟʏ→ᰔᩚ","そ","亗 ♡᭄ → ╰‿╯ 乂 シ","✞ ✞","꧁ঔৣ☬✞𝕿𝕮 𝕮𝕷𝕬𝕹✞☬ঔৣ꧂","╰‿╯","ϟ Ψ 么","ˢღ","☁️","あ『』","ɪ፝֟","あ┇TRAVIESA ᰔᩚ","♡͜͡ᴀ᭄"] },
+  { title: "Más símbolos", items: ["এ","ζ͜͡⸙Alͥonͣeͫ〆 🐥","⸸","꧂","𒆜","┋","✓","シ︎","✿┇KAREN ᰔᩚ","⁹⁹⁹┊HANNA あ","⁶⁶⁶","♱","👑","༅","ᶍ̸","♡",":ूाीू","あ ™→ ᎻᎧᎮᏋ † ☂","ɴᴀ→ㅤᴅɪᴏsɪᴛᴏ","࿖","🅥","ᵕ̈"] }
 ];
 
 const input = document.getElementById("sourceText");
