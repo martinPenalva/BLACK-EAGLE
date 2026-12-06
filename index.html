@@ -39,6 +39,12 @@
   .symbol-group h3 { font-size:13px; margin:0 0 9px; color:var(--gold); }
   .symbol-list { display:flex; flex-wrap:wrap; gap:8px; }
   .symbol-chip { min-width:44px; min-height:44px; padding:8px 10px; background:#292d36; font-size:19px; }
+  .symbol-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+  .legend-item { display:flex; align-items:center; gap:10px; min-width:0; padding:10px; border:1px solid var(--line); border-radius:10px; background:#101219; }
+  .legend-symbol { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border:1px solid #555d6b; border-radius:8px; color:var(--gold); font-size:22px; }
+  .legend-text strong,.legend-text small { display:block; }
+  .legend-text strong { font-size:12px; }
+  .legend-text small { margin-top:3px; color:var(--muted); font-size:11px; line-height:1.35; }
   .symbol-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
   .clan-heading { display:flex; align-items:center; gap:10px; }
   .clan-heading::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--accent),transparent); }
@@ -62,6 +68,7 @@
     #results { grid-template-columns:1fr; gap:7px; }
     .result { min-height:76px; }
     .copy { min-width:70px; }
+    .symbol-legend { grid-template-columns:1fr; }
     .clan-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .member { min-height:155px; }
     .member img { height:155px; }
@@ -130,6 +137,16 @@
     <section class="symbols-section">
       <h2>Símbolos para copiar y pegar</h2>
       <p class="hint">Pulsa cualquier símbolo para copiarlo directamente.</p>
+      <div class="symbol-legend" aria-label="Símbolos especiales">
+        <div class="legend-item">
+          <span class="legend-symbol" aria-hidden="true">ㅤ</span>
+          <span class="legend-text"><strong>Espacio en blanco</strong><small>ㅤ es un carácter invisible para separar tu nick.</small></span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-symbol" aria-hidden="true"></span>
+          <span class="legend-text"><strong>Símbolo de Apple</strong><small> es el símbolo de Apple; puede no verse en todos los dispositivos.</small></span>
+        </div>
+      </div>
       <div id="symbolGroups"></div>
       <p class="symbol-note">El espacio invisible ㅤ también se puede copiar con su botón. Algunos símbolos pueden no ser compatibles con todos los juegos.</p>
     </section>
@@ -208,38 +225,67 @@ const flipChars = {
   G:"פ",J:"ſ",L:"˥",M:"W",N:"N",P:"Ԁ",R:"ᴚ",T:"⊥",U:"∩",V:"Λ",Y:"⅄"
 };
 
+function textUnits(text) {
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    return [...new Intl.Segmenter("es", {granularity:"grapheme"}).segment(text)].map(({segment}) => segment);
+  }
+  return Array.from(text);
+}
+
+function isLetter(character) {
+  return character.toLocaleUpperCase() !== character.toLocaleLowerCase();
+}
+
+function addMarkToLetters(text, mark) {
+  return textUnits(text).map(unit => isLetter(unit) ? unit + mark : unit).join("");
+}
+
 function stylize(text, style) {
   const special = {
-    "Al revés (palabra)": t => [...t].reverse().join(""),
-    "Invertida + símbolos": t => [...t].reverse().map(ch => flipChars[ch] || flipChars[ch.toLowerCase()] || ch).join(""),
-    "Doble subrayado": t => [...t].map(ch => ch === " " ? ch : ch + "\u0333").join(""),
-    "Doble tachado": t => [...t].map(ch => ch === " " ? ch : ch + "\u0336\u0336").join(""),
-    "Ondulada": t => [...t].map(ch => ch === " " ? ch : ch + "\u0330").join(""),
-    "Puntos debajo": t => [...t].map(ch => ch === " " ? ch : ch + "\u0323").join(""),
-    "Rayas arriba": t => [...t].map(ch => ch === " " ? ch : ch + "\u0305").join(""),
-    "Entre paréntesis": t => [...t].map(ch => ch === " " ? ch : `(${ch})`).join(""),
-    "Entre corchetes": t => [...t].map(ch => ch === " " ? ch : `[${ch}]`).join(""),
-    "Separada con guion": t => [...t].join("-"),
-    "Separada con estrella": t => [...t].join("★"),
-    "Separada con punto": t => [...t].join("·"),
-    "Estilo glitch": t => [...t].map(ch => ch === " " ? ch : ch + "\u0337").join(""),
-    "Barras verticales": t => [...t].map(ch => ch === " " ? ch : `丨${ch}丨`).join(""),
-    "Cruzada": t => [...t].map(ch => ch === " " ? ch : ch + "\u0338").join(""),
-    "Rodeada por puntos": t => [...t].map(ch => ch === " " ? ch : `•${ch}•`).join(""),
-    "Alterna mayúsculas": t => [...t].map((ch,i) => i % 2 ? ch.toLowerCase() : ch.toUpperCase()).join(""),
-    "Alterna símbolos": t => [...t].map((ch,i) => i % 2 ? (lookalikes[ch.toLowerCase()] || ch) : ch).join(""),
-    "Solo vocales cambiadas": t => [...t].map(ch => vowelMap[ch] || ch).join(""),
-    "Con signos": t => [...t].map(ch => ch === " " ? ch : `~${ch}~`).join(""),
-    "Espaciado doble": t => [...t].join("  ")
+    "Al revés (palabra)": t => textUnits(t).reverse().join(""),
+    "Invertida + símbolos": t => textUnits(t).reverse().map(ch => flipChars[ch] || flipChars[ch.toLowerCase()] || ch).join(""),
+    "Doble subrayado": t => addMarkToLetters(t, "\u0333"),
+    "Doble tachado": t => addMarkToLetters(t, "\u0336\u0336"),
+    "Ondulada": t => addMarkToLetters(t, "\u0330"),
+    "Puntos debajo": t => addMarkToLetters(t, "\u0323"),
+    "Rayas arriba": t => addMarkToLetters(t, "\u0305"),
+    "Entre paréntesis": t => textUnits(t).map(ch => ch === " " ? ch : `(${ch})`).join(""),
+    "Entre corchetes": t => textUnits(t).map(ch => ch === " " ? ch : `[${ch}]`).join(""),
+    "Separada con guion": t => textUnits(t).join("-"),
+    "Separada con estrella": t => textUnits(t).join("★"),
+    "Separada con punto": t => textUnits(t).join("·"),
+    "Estilo glitch": t => addMarkToLetters(t, "\u0337"),
+    "Barras verticales": t => textUnits(t).map(ch => ch === " " ? ch : `丨${ch}丨`).join(""),
+    "Cruzada": t => addMarkToLetters(t, "\u0338"),
+    "Rodeada por puntos": t => textUnits(t).map(ch => ch === " " ? ch : `•${ch}•`).join(""),
+    "Alterna mayúsculas": t => {
+      let letterIndex = 0;
+      return textUnits(t).map(ch => {
+        if (!isLetter(ch)) return ch;
+        const transformed = letterIndex++ % 2 ? ch.toLowerCase() : ch.toUpperCase();
+        return transformed;
+      }).join("");
+    },
+    "Alterna símbolos": t => {
+      let letterIndex = 0;
+      return textUnits(t).map(ch => {
+        if (!isLetter(ch)) return ch;
+        const transformed = letterIndex++ % 2 ? (lookalikes[ch.toLowerCase()] || ch) : ch;
+        return transformed;
+      }).join("");
+    },
+    "Solo vocales cambiadas": t => textUnits(t).map(ch => vowelMap[ch] || ch).join(""),
+    "Con signos": t => textUnits(t).map(ch => ch === " " ? ch : `~${ch}~`).join(""),
+    "Espaciado doble": t => textUnits(t).join("  ")
   };
   if (special[style]) return special[style](text);
-  if (style === "Espaciada") return [...text].join(" ");
-  if (style === "Tachada") return [...text].map(ch => ch === " " ? ch : ch + "\u0336").join("");
-  if (style === "Subrayada") return [...text].map(ch => ch === " " ? ch : ch + "\u0332").join("");
-  if (style === "Con puntos") return [...text].map(ch => ch === " " ? "　" : ch + "・").join("");
+  if (style === "Espaciada") return textUnits(text).join(" ");
+  if (style === "Tachada") return addMarkToLetters(text, "\u0336");
+  if (style === "Subrayada") return addMarkToLetters(text, "\u0332");
+  if (style === "Con puntos") return textUnits(text).map(ch => isLetter(ch) ? ch + "・" : ch).join("");
   const [u, l] = maps[style];
   const um = [...u], lm = [...l];
-  return [...text].map(ch => {
+  return textUnits(text).map(ch => {
     const ui = upper.indexOf(ch), li = lower.indexOf(ch);
     if (ui >= 0 && um[ui]) return um[ui];
     if (li >= 0 && lm[li]) return lm[li];
@@ -275,7 +321,7 @@ function renderSymbols() {
       button.type = "button";
       button.className = "symbol-chip";
       button.textContent = symbol === "ㅤ" ? "ㅤ" : symbol;
-      button.title = symbol === "ㅤ" ? "Espacio invisible — copiar" : `Copiar ${symbol}`;
+      button.title = symbol === "ㅤ" ? "Espacio en blanco invisible — copiar" : symbol === "" ? "Símbolo de Apple — copiar" : `Copiar ${symbol}`;
       button.setAttribute("aria-label", button.title);
       button.addEventListener("click", () => copyText(symbol, button));
       list.append(button);
