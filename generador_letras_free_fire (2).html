@@ -48,6 +48,7 @@
   .symbol-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
   .clan-heading { display:flex; align-items:center; gap:10px; }
   .clan-heading::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--accent),transparent); }
+  .clan-subtitle { margin:-5px 0 14px; color:var(--muted); font-size:12px; }
   .clan-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
   .member { position:relative; min-height:180px; margin:0; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#101219; }
   .member img { display:block; width:100%; height:180px; object-fit:cover; object-position:center; filter:saturate(.9) contrast(1.05); }
@@ -94,6 +95,7 @@
     <div class="clan-heading">
       <h2 id="clanTitle">BLACK EAGLE</h2>
     </div>
+    <p class="clan-subtitle">Integrantes del clan BLACK EAGLE</p>
     <div class="clan-grid">
       <figure class="member">
         <img src="Black/Deracan.png" alt="Deracan, integrante de BLACK EAGLE">
@@ -240,7 +242,7 @@ function addMarkToLetters(text, mark) {
   return textUnits(text).map(unit => isLetter(unit) ? unit + mark : unit).join("");
 }
 
-function stylize(text, style) {
+function stylizeText(text, style) {
   const special = {
     "Al revés (palabra)": t => textUnits(t).reverse().join(""),
     "Invertida + símbolos": t => textUnits(t).reverse().map(ch => flipChars[ch] || flipChars[ch.toLowerCase()] || ch).join(""),
@@ -293,6 +295,14 @@ function stylize(text, style) {
     return ch;
   }).join("");
 }
+
+function stylize(text, style) {
+  const appleCount = text.split("").length - 1;
+  if (!appleCount) return stylizeText(text, style);
+  const name = text.split("").join("");
+  return stylizeText(name, style) + "".repeat(appleCount);
+}
+
 const symbolGroups = [
   { title: "Para encerrar tu nick", items: ["꧁","꧂","『","』","【","】","「","」","《","》","⟦","⟧","⦇","⦈","╰","╯","┊"] },
   { title: "Estrellas, coronas y brillos", items: ["★","☆","✦","✧","✪","✯","✰","♛","♚","♔","♕","✨","⚜"] },
