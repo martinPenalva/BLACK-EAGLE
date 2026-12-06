@@ -33,6 +33,13 @@
   .sample { flex:1; min-width:0; overflow-wrap:anywhere; font-size:18px; line-height:1.45; }
   .copy { flex-shrink:0; min-height:40px; padding:8px 10px; background:#292d36; font-size:12px; }
   .empty { grid-column:1/-1; padding:25px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:12px; }
+  .examples-section { margin-top:24px; }
+  .examples-section > h2 { margin:0; font-size:18px; }
+  .example-group { margin-top:15px; }
+  .example-group h3 { margin:0 0 8px; color:var(--gold); font-size:13px; }
+  .example-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .example-button { width:100%; min-width:0; min-height:46px; padding:9px 10px; border:1px solid var(--line); background:#101219; text-align:left; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+  .example-button:hover { border-color:var(--accent); background:#1b1718; }
   .symbols-section,.clan-section { margin-top:22px; }
   .symbols-section h2,.clan-section h2 { font-size:18px; margin:0 0 12px; }
   .symbol-group { border:1px solid var(--line); border-radius:11px; padding:12px; background:#101219; margin-bottom:8px; }
@@ -80,6 +87,7 @@
     #results { grid-template-columns:1fr; gap:7px; }
     .result { min-height:76px; }
     .copy { min-width:70px; }
+    .example-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .symbol-legend { grid-template-columns:1fr; }
     .join-section { grid-template-columns:1fr; gap:10px; }
     .join-actions { display:grid; grid-template-columns:1fr; }
@@ -168,6 +176,12 @@
     <div id="results" aria-live="polite">
       <div class="empty">Escribe algo arriba para ver las transformaciones.</div>
     </div>
+
+    <section class="examples-section" aria-labelledby="examplesTitle">
+      <h2 id="examplesTitle">Ejemplos de nombres</h2>
+      <p class="hint">Toca un ejemplo para copiarlo y probarlo en el generador.</p>
+      <div id="nameExamples"></div>
+    </section>
 
     <section class="symbols-section">
       <h2>Símbolos para copiar y pegar</h2>
@@ -350,9 +364,17 @@ const symbolGroups = [
   { title: "Más símbolos", items: ["এ","ζ͜͡⸙Alͥonͣeͫ〆 🐥","⸸","꧂","𒆜","┋","✓","シ︎","✿┇KAREN ᰔᩚ","⁹⁹⁹┊HANNA あ","⁶⁶⁶","♱","👑","༅","ᶍ̸","♡",":ूाीू","あ ™→ ᎻᎧᎮᏋ † ☂","ɴᴀ→ㅤᴅɪᴏsɪᴛᴏ","࿖","🅥","ᵕ̈"] }
 ];
 
+const exampleGroups = [
+  { title: "🇧🇷 Estilo brasileño underground", items: ["ㅤ฿ΣㅤZKzin亗","ㅤXh4ndinメ","ㅤZKㅤMlk᭄","ㅤH4v0kϟ","ㅤXandøღ","ㅤZéKzin✗","ㅤKbr4l†","ㅤTremX×͜×","ㅤMlkzinツ","ㅤXrKzin᭄✿","ㅤD4nzin亗","ㅤVhzinᥫ᭡","ㅤZKobraメ","ㅤKzinX⸙","ㅤH4xzin☠︎︎"] },
+  { title: "Graffiti / vandal style", items: ["꧁ㅤXΛRKO꧂","亗ㅤZҜR4メ","ㅤHΛVØK☠︎︎","꧁ㅤKЯΛSH†","ㅤZΞNKO✗","ㅤXHΛOS×͜×","ㅤMΛLØK᭄","亗ㅤKΛOSϟ","ㅤVΛNDL♱","ㅤRΛZK𖠌","ㅤZΛRKO꫟","ㅤHΞXØ᭄✿","꧁ㅤKØRVO꧂","ㅤXΛZIN♛","ㅤBRΛXメ"] },
+  { title: "Nombres cortos e insanos", items: ["亗Xhzin","ZKzin†","Hxk×͜×","Xøzinღ","Kzão꫟","Zhyxメ","Xkzin✗","H4zkϟ","Zkro𖠌","Xavz᭄","Kxzin♱","Hxnd†","Z4ko☂︎","Xrzinツ","Khaozᥫ᭡"] },
+  { title: "Estilo brasileño callejero", items: ["ㅤCriaX✿","ㅤMlkZ亗","ㅤZinKメ","ㅤFavelX𖠌","ㅤTropaZ♛","ㅤXandzin᭄","ㅤMandr4k☠︎︎","ㅤBrabøϟ","꧁ㅤZKCria꧂","ㅤMlkH♡","ㅤPiveteX†","ㅤZinBr⸙","ㅤH4ndz✗","ㅤCriaZKᥫ᭡","ㅤXbrabo×͜×"] }
+];
+
 const input = document.getElementById("sourceText");
 const results = document.getElementById("results");
 const symbolContainer = document.getElementById("symbolGroups");
+const exampleContainer = document.getElementById("nameExamples");
 let currentResults = [];
 let inputSelection = null;
 
@@ -409,6 +431,37 @@ function renderSymbols() {
   });
 }
 
+function applyNameExample(example, button) {
+  copyText(example, button);
+  input.setCustomValidity("");
+  input.value = example;
+  input.focus();
+  input.setSelectionRange(example.length, example.length);
+  inputSelection = {start: example.length, end: example.length};
+  input.dispatchEvent(new Event("input", {bubbles:true}));
+}
+
+function renderNameExamples() {
+  exampleGroups.forEach(group => {
+    const section = document.createElement("section");
+    section.className = "example-group";
+    const heading = document.createElement("h3");
+    heading.textContent = group.title;
+    const list = document.createElement("div");
+    list.className = "example-list";
+    group.items.forEach(example => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "example-button";
+      button.textContent = example;
+      button.setAttribute("aria-label", `Copiar y probar ${example}`);
+      button.addEventListener("click", () => applyNameExample(example, button));
+      list.append(button);
+    });
+    section.append(heading, list);
+    exampleContainer.append(section);
+  });
+}
 
 function render() {
   const value = input.value;
@@ -481,6 +534,7 @@ document.querySelectorAll("[data-clan-token]").forEach(button => {
   button.addEventListener("click", () => copyAndInsert(button.dataset.clanToken, button));
 });
 renderSymbols();
+renderNameExamples();
 render();
 </script>
 </body>
