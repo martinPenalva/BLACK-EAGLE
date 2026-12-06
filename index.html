@@ -45,6 +45,7 @@
   .legend-text strong,.legend-text small { display:block; }
   .legend-text strong { font-size:12px; }
   .legend-text small { margin-top:3px; color:var(--muted); font-size:11px; line-height:1.35; }
+  .blank-space-copy { margin:0 0 12px; background:#292d36; font-size:12px; }
   .symbol-note { color:var(--muted); font-size:12px; margin:10px 0 0; }
   .clan-heading { display:flex; align-items:center; gap:10px; }
   .clan-heading::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,var(--accent),transparent); }
@@ -181,6 +182,7 @@
           <span class="legend-text"><strong>Símbolo de Apple</strong><small> es el símbolo de Apple; puede no verse en todos los dispositivos.</small></span>
         </div>
       </div>
+      <button id="copyBlankSpace" class="blank-space-copy" type="button">Copiar espacio en blanco ㅤ</button>
       <div id="symbolGroups"></div>
       <p class="symbol-note">El espacio invisible ㅤ también se puede copiar con su botón. Algunos símbolos pueden no ser compatibles con todos los juegos.</p>
     </section>
@@ -468,6 +470,9 @@ document.getElementById("copyAll").addEventListener("click", async (event) => {
   if (!currentResults.length) return;
   const all = currentResults.map(x => `${x.style}: ${x.transformed}`).join("\n");
   await copyText(all, event.currentTarget);
+});
+document.getElementById("copyBlankSpace").addEventListener("click", event => {
+  copyText("ㅤ", event.currentTarget);
 });
 document.querySelectorAll("[data-clan-token]").forEach(button => {
   button.addEventListener("click", () => copyAndInsert(button.dataset.clanToken, button));
