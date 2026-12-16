@@ -199,18 +199,24 @@
   .profile-meta { display:flex; flex-wrap:wrap; gap:7px; margin:18px 0 22px; }
   .profile-tag { border:1px solid var(--line-strong); border-radius:5px; padding:7px 9px; background:var(--surface-2); color:var(--text-dim); font-size:11px; }
   .profile-tag.gold { border-color:var(--gold); color:var(--gold); background:var(--gold-soft); }
-  .profile-bio { margin:0; color:var(--text-dim); font-size:15px; line-height:1.65; }
+  .profile-bio { margin:0; padding:16px 18px; border-left:3px solid var(--accent); border-radius:0 var(--radius-sm) var(--radius-sm) 0; background:var(--surface); color:var(--text-dim); font-size:15px; line-height:1.7; box-shadow:inset 0 0 24px rgba(0,0,0,.25); }
+  .profile-bio::first-letter { color:var(--accent); font-family:var(--font-display); font-weight:900; font-size:1.9em; float:left; line-height:.9; margin:4px 8px 0 0; text-shadow:0 0 16px var(--accent-glow); }
   .profile-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:20px 0 0; }
   .profile-fact { border-top:1px solid var(--line); padding-top:9px; color:var(--muted); font-size:11px; }
-  .profile-outfit { margin:0; border-top:1px solid var(--line); background:var(--surface); }
-  .profile-outfit img { display:block; width:100%; max-height:340px; object-fit:contain; }
-  .profile-outfit figcaption { padding:12px 38px 14px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; }
   .profile-fact strong { display:block; margin-bottom:3px; color:var(--text); font-size:12px; }
   .profile-audio { display:flex; align-items:center; gap:8px; width:100%; margin-top:18px; padding:12px 14px; background:var(--accent-soft); border:1px solid var(--accent); color:var(--text); font-size:12px; letter-spacing:.4px; }
   .profile-audio::before { content:""; width:0; height:0; border-left:9px solid var(--accent); border-top:6px solid transparent; border-bottom:6px solid transparent; }
   .profile-audio.playing::before { border-left:7px solid var(--accent); border-right:5px solid var(--accent); border-top:0; border-bottom:0; width:12px; height:12px; }
   .profile-audio[hidden] { display:none; }
   @keyframes dialog-in { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
+  .music-btn { position:fixed; right:18px; bottom:18px; z-index:60; width:60px; height:60px; border-radius:50%; display:grid; place-items:center; background:var(--panel); border:1px solid var(--line-strong); color:var(--accent); box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 22px var(--accent-glow); cursor:pointer; transition:transform .2s,border-color .2s; }
+  .music-btn:hover { transform:scale(1.07); border-color:var(--accent); }
+  .music-btn:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+  .music-btn .cd-icon { width:32px; height:32px; }
+  .music-btn.playing { border-color:var(--accent); animation:music-pulse 2.4s ease-in-out infinite; }
+  .music-btn.playing .cd-icon { animation:cd-spin 3.2s linear infinite; transform-origin:center; }
+  @keyframes cd-spin { to { transform:rotate(360deg); } }
+  @keyframes music-pulse { 0%,100% { box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 14px var(--accent-glow); } 50% { box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 30px var(--accent-glow); } }
   footer { text-align:center; color:var(--muted-2); font-size:12px; margin:20px 0 0; line-height:1.6; }
   @media(max-width:700px) {
     body { padding:18px 10px 76px; }
@@ -246,8 +252,6 @@
     .profile-layout { grid-template-columns:1fr; min-height:0; max-height:calc(100vh - 20px); overflow-y:auto; }
     .profile-photo img { max-height:50vh; }
     .profile-body { padding:28px 20px 24px; overflow:visible; }
-    .profile-outfit img { max-height:280px; }
-    .profile-outfit figcaption { padding:10px 20px 12px; }
     .profile-name { font-size:50px; }
     .profile-close { position:fixed; top:20px; right:20px; }
     .profile-facts { grid-template-columns:1fr; }
@@ -359,10 +363,6 @@
         <div class="profile-facts" id="profileFacts"></div>
         <button class="profile-audio" id="profileAudioBtn" type="button" hidden>▶ Reproducir audio</button>
       </div>
-      <figure class="profile-outfit">
-        <img id="profileOutfitImage" src="" alt="">
-        <figcaption>Outfit</figcaption>
-      </figure>
     </div>
     <audio id="profileAudio" preload="none"></audio>
   </dialog>
@@ -375,13 +375,15 @@
     </div>
     <div class="join-actions">
       <button type="button" data-clan-token="฿Σ">Copiar iniciales ฿Σ</button>
-      <button type="button" data-clan-token="&#173;&#173;&#3164;">Copiar espacio invisible</button>
-      <button class="join-primary" type="button" data-clan-token="฿Σ&#173;&#173;&#3164;">Copiar prefijo completo</button>
+      <button type="button" data-clan-token="฿Σ">Copiar iniciales ฿Σ</button>
+      <button type="button" data-clan-token="ㅤ">Copiar espacio invisible</button>
+      <button class="join-primary" type="button" data-clan-token="฿Σㅤ">Copiar prefijo completo</button>
+      <button type="button" id="copyFullNick">Copiar nombre completo</button>
     </div>
     <div class="join-preview">
       <span>Formato sugerido:</span>
       <span class="join-token">฿Σ</span>
-      <span class="join-space" aria-label="espacio invisible">&#173;&#173;&#3164;</span>
+      <span class="join-space" aria-label="espacio invisible">ㅤ</span>
       <span>TuNick</span>
     </div>
   </section>
@@ -413,8 +415,8 @@
       <p class="hint">Pulsa un símbolo para añadirlo al nick y copiarlo.</p>
       <div class="symbol-legend" aria-label="Símbolos especiales">
         <div class="legend-item">
-          <span class="legend-symbol" aria-hidden="true">&#173;&#173;&#3164;</span>
-          <span class="legend-text"><strong>Espacio en blanco</strong><small>Secuencia invisible (&#173;&#173;&#3164;) para separar tu nick. Cópiala con el botón.</small></span>
+          <span class="legend-symbol" aria-hidden="true">ㅤ</span>
+          <span class="legend-text"><strong>Espacio en blanco</strong><small>ㅤ es un carácter invisible para separar tu nick.</small></span>
         </div>
         <div class="legend-item">
           <span class="legend-symbol" aria-hidden="true"></span>
@@ -429,53 +431,62 @@
   <footer>Algunos juegos no admiten todos los caracteres especiales. Si un estilo no aparece bien en Free Fire, prueba otro.</footer>
 </main>
 
+<button class="music-btn" id="musicBtn" type="button" aria-label="Reproducir música" title="Música del clan">
+  <svg class="cd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.5"/>
+    <circle cx="12" cy="12" r="6" opacity=".55"/>
+    <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+  </svg>
+</button>
+<audio id="bgMusic" src="Black/music.mp3" preload="none" loop></audio>
+
 <script>
 const profiles = {
   deracan: {
     name:"DERACAN", image:"Black/Deracan.png", kicker:"Perfil del líder",
-    audio:"Black/realidad.mp3", outfit:"Black/Deracan outfit.jpg",
+    audio:"Black/realidad.mp3",
     meta:["🇪🇸 España","Líder","Competitivo","PvP"],
-    bio:"Niño rata profesional. Tiene menos paciencia que un condenado esperando la libertad condicional. Cuando pierde, activa el modo chino y empieza a insultar tan rápido que parece que le han hackeado el teclado.",
+    bio:"El único jugador que parece tener contratado un seguro contra la mediocridad. Lleva el clan a la espalda mientras los demás hacen lo posible por hundirlo. Sin él, esto no sería un clan, sería una asociación de jugadores en rehabilitación.",
     facts:[["Especialidad","Competición y PvP"],["Estado","Líder del clan"]]
   },
   jinx: {
     name:"JINX", image:"Black/jinx.png", kicker:"Perfil interino",
-    audio:"Black/jinx.mp3", outfit:"Black/jinx outfit.jpg",
+    audio:"Black/jinx.mp3",
     meta:["🇲🇦 Marruecos","Líder interino","Orión"],
     bio:"Dice que sale de casa, pero su actividad más intensa es mover imágenes de anime en CapCut. Tiene más relaciones con personajes ficticios que conversaciones con personas reales. Su mayor logro social es que le den like a un TikTok.",
     facts:[["Especialidad","Orión"],["Estado","Líder interino"]]
   },
   adri: {
     name:"ADRI", image:"Black/Adrian.png", kicker:"Perfil de decano",
-    audio:"Black/Adri.mp3", outfit:"Black/Adrian outfit.jpg",
+    audio:"Black/Adri.mp3",
     meta:["🇪🇸 España","Decano","Niño rata"],
     bio:"ADRI suele quemar los disparos al cuerpo. Casi no pega tiros a la cabeza y dispara mucho, aunque la precisión no siempre acompaña.",
     facts:[["Estilo","Quemar al cuerpo"],["Estado","Decano"]]
   },
   loco: {
     name:"UNLOCO", image:"Black/unloco.png", kicker:"Perfil de decano",
-    audio:"Black/loco.mp3", outfit:"Black/unloco outfit.jpg",
+    audio:"Black/loco.mp3",
     meta:["🇻🇪 Venezuela","Decano","PvP"],
-    bio:"El único jugador que parece tener contratado un seguro contra la mediocridad. Lleva el clan a la espalda mientras los demás hacen lo posible por hundirlo. Sin él, esto no sería un clan, sería una asociación de jugadores en rehabilitación.",
+    bio:"Se cree una leyenda del PvP hasta que aparece alguien que sabe jugar de verdad. Tiene días en los que parece un profesional y otros en los que el rival pide que le devuelvan los puntos por lástima. Su autoestima depende directamente del marcador.",
     facts:[["Especialidad","PvP y duelos"],["Estado","Decano"]]
   },
   yupi: {
     name:"YUPI", image:"Black/Yupi.png", kicker:"Perfil del joker",
-    audio:"Black/yupi.mp3", outfit:"Black/Yupi outfit.png",
+    audio:"Black/yupi.mp3",
     meta:["🇻🇪 Venezuela","Joker","Peculiar"],
     bio:"Su dieta se basa en salchichas y su vida sentimental en perseguir mujeres como si fueran Pokémon legendarios. Cada vez que ve una, activa el modo interrogatorio de la policía, pero ni con una investigación internacional consigue resultados.",
     facts:[["Especialidad","Entretenimiento en chat"],["Estado","Miembro"]]
   },
   kazim: {
     name:"KAZIM", image:"Black/Kazhin.png", kicker:"Perfil de decano",
-    audio:"Black/Kazhin.mp3", outfit:"Black/Kazhin outfit.png",
+    audio:"Black/Kazhin.mp3",
     meta:["🇲🇦 Marruecos","Decano","Niño rata profesional"],
-    bio:"Se cree una leyenda del PvP hasta que aparece alguien que sabe jugar de verdad. Tiene días en los que parece un profesional y otros en los que el rival pide que le devuelvan los puntos por lástima. Su autoestima depende directamente del marcador.",
+    bio:"Niño rata profesional. Tiene menos paciencia que un condenado esperando la libertad condicional. Cuando pierde, activa el modo chino y empieza a insultar tan rápido que parece que le han hackeado el teclado.",
     facts:[["Especialidad","Responder con insultos"],["Estado","Decano"]]
   },
   maloka: {
     name:"MALOKA", image:"Black/MALOKA.png", kicker:"Perfil de decano",
-    audio:"Black/Maloka.mp3", outfit:"Black/MALOKA outfit.jpg",
+    audio:"Black/Maloka.mp3",
     meta:["🇲🇦 Marruecos","Decano","Quema pecho"],
     bio:"Va por la vida de buena persona, pero tiene más maldad escondida que un político en campaña. Se hace el inocente, aunque si hubiera un juicio por sus pecados, necesitaría tres abogados y un milagro.",
     facts:[["Especialidad","Disparos al cuerpo (con algún tiro a la cabeza)"],["Estado","Decano"]]
@@ -491,9 +502,8 @@ const profileBio = document.getElementById("profileBio");
 const profileFacts = document.getElementById("profileFacts");
 const profileAudio = document.getElementById("profileAudio");
 const profileAudioBtn = document.getElementById("profileAudioBtn");
-const profileOutfitImage = document.getElementById("profileOutfitImage");
-const profileOutfitFig = document.querySelector(".profile-outfit");
 let profileOpener = null;
+let musicWasPlaying = false;
 
 function stopProfileAudio() {
   profileAudio.pause();
@@ -532,13 +542,6 @@ function openProfile(memberId, opener) {
   profileName.textContent = profile.name;
   profileKicker.textContent = profile.kicker;
   profileBio.textContent = profile.bio;
-  if (profile.outfit) {
-    profileOutfitImage.src = profile.outfit;
-    profileOutfitImage.alt = "Outfit de " + profile.name;
-    profileOutfitFig.hidden = false;
-  } else {
-    profileOutfitFig.hidden = true;
-  }
   profileMeta.replaceChildren(...profile.meta.map((text, index) => {
     const tag = document.createElement("span");
     tag.className = "profile-tag" + (index === 1 ? " gold" : "");
@@ -554,6 +557,8 @@ function openProfile(memberId, opener) {
     return fact;
   }));
   stopProfileAudio();
+  musicWasPlaying = !bgMusic.paused;
+  if (musicWasPlaying) bgMusic.pause();
   const hasAudio = Boolean(profile.audio);
   if (typeof profileDialog.showModal === "function") {
     profileDialog.showModal();
@@ -578,6 +583,12 @@ document.querySelectorAll("[data-profile-close]").forEach((button) => {
 
 profileDialog.addEventListener("close", () => {
   stopProfileAudio();
+  if (musicWasPlaying) {
+    musicWasPlaying = false;
+    bgMusic.play().catch(() => {});
+  } else if (!musicTouched) {
+    setTimeout(() => { if (!profileDialog.open) bgMusic.play().catch(() => {}); }, 300);
+  }
   if (profileOpener) profileOpener.focus();
 });
 
@@ -736,7 +747,7 @@ function stylize(text, style) {
   return stylizeText(name, style) + "".repeat(appleCount);
 }
 
-const BLANK_SPACE = "\u00AD\u00AD\u3164";
+const BLANK_SPACE = "ㅤ";
 
 const symbolGroups = [
   { title: "Para encerrar tu nick", items: ["꧁","꧂","『","』","【","】","「","」","《","》","⟦","⟧","⦇","⦈","╰","╯","┊"] },
@@ -914,6 +925,9 @@ document.getElementById("copyAll").addEventListener("click", async (event) => {
   const all = currentResults.map(x => `${x.style}: ${x.transformed}`).join("\n");
   await copyText(all, event.currentTarget);
 });
+document.getElementById("copyFullNick").addEventListener("click", event => {
+  copyText(input.value, event.currentTarget);
+});
 document.getElementById("copyBlankSpace").addEventListener("click", event => {
   copyText(BLANK_SPACE, event.currentTarget);
 });
@@ -923,6 +937,36 @@ document.querySelectorAll("[data-clan-token]").forEach(button => {
 renderSymbols();
 renderNameExamples();
 render();
+
+/* ---------- Música de fondo ---------- */
+const bgMusic = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicBtn");
+let musicTouched = false;
+const autoPlayMusic = () => {
+  if (!musicTouched && bgMusic.paused && !profileDialog.open) bgMusic.play().catch(() => {});
+};
+musicBtn.addEventListener("click", () => {
+  musicTouched = true;
+  if (bgMusic.paused) {
+    bgMusic.play().catch(() => {});
+  } else {
+    bgMusic.pause();
+  }
+});
+setTimeout(autoPlayMusic, 5000);
+["pointerdown", "keydown"].forEach(type =>
+  window.addEventListener(type, autoPlayMusic, {once:true, passive:true})
+);
+bgMusic.addEventListener("play", () => {
+  musicBtn.classList.add("playing");
+  musicBtn.setAttribute("aria-label", "Pausar música");
+  musicBtn.title = "Pausar música";
+});
+bgMusic.addEventListener("pause", () => {
+  musicBtn.classList.remove("playing");
+  musicBtn.setAttribute("aria-label", "Reproducir música");
+  musicBtn.title = "Música del clan";
+});
 
 /* ---------- Selector de temas ---------- */
 const THEME_KEY = "be-theme";
