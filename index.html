@@ -585,8 +585,6 @@ profileDialog.addEventListener("close", () => {
   if (musicWasPlaying) {
     musicWasPlaying = false;
     bgMusic.play().catch(() => {});
-  } else if (!musicTouched) {
-    setTimeout(() => { if (!profileDialog.open) bgMusic.play().catch(() => {}); }, 300);
   }
   if (profileOpener) profileOpener.focus();
 });
@@ -940,22 +938,13 @@ render();
 /* ---------- Música de fondo ---------- */
 const bgMusic = document.getElementById("bgMusic");
 const musicBtn = document.getElementById("musicBtn");
-let musicTouched = false;
-const autoPlayMusic = () => {
-  if (!musicTouched && bgMusic.paused && !profileDialog.open) bgMusic.play().catch(() => {});
-};
 musicBtn.addEventListener("click", () => {
-  musicTouched = true;
   if (bgMusic.paused) {
     bgMusic.play().catch(() => {});
   } else {
     bgMusic.pause();
   }
 });
-setTimeout(autoPlayMusic, 5000);
-["pointerdown", "keydown"].forEach(type =>
-  window.addEventListener(type, autoPlayMusic, {once:true, passive:true})
-);
 bgMusic.addEventListener("play", () => {
   musicBtn.classList.add("playing");
   musicBtn.setAttribute("aria-label", "Pausar música");
