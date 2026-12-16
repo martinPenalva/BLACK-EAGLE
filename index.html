@@ -248,12 +248,12 @@
     .member img { height:170px; filter:none; }
     .member-leader { grid-column:1/-1; }
     .member-leader .profile-card,.member-leader img { min-height:230px; height:230px; }
-    .profile-dialog { width:calc(100% - 20px); max-height:calc(100vh - 20px); }
-    .profile-layout { grid-template-columns:1fr; min-height:0; max-height:calc(100vh - 20px); overflow-y:auto; }
-    .profile-photo img { max-height:50vh; }
+    .profile-dialog[open] { position:fixed; left:10px; right:10px; bottom:0; top:auto; margin:0 auto; width:auto; max-height:calc(100dvh - 12px); border-radius:16px 16px 0 0; }
+    .profile-layout { grid-template-columns:1fr; min-height:0; max-height:calc(100dvh - 14px); overflow-y:auto; }
+    .profile-photo img { max-height:50dvh; }
     .profile-body { padding:28px 20px 24px; overflow:visible; }
     .profile-name { font-size:50px; }
-    .profile-close { position:fixed; top:20px; right:20px; }
+    .profile-close { position:absolute; top:14px; right:14px; }
     .profile-facts { grid-template-columns:1fr; }
   }
   @media(max-width:380px) {
@@ -374,7 +374,6 @@
       <p class="join-description">Copia las iniciales y el espacio invisible para añadirlos a tu nick.</p>
     </div>
     <div class="join-actions">
-      <button type="button" data-clan-token="฿Σ">Copiar iniciales ฿Σ</button>
       <button type="button" data-clan-token="฿Σ">Copiar iniciales ฿Σ</button>
       <button type="button" data-clan-token="ㅤ">Copiar espacio invisible</button>
       <button class="join-primary" type="button" data-clan-token="฿Σㅤ">Copiar prefijo completo</button>
